@@ -28,4 +28,12 @@ O arquivo `doatech.db` é criado automaticamente. Use somente dados fictícios n
 
 Para executar os testes do projeto, utilize:
 
-pytest -v
+pytest -v 
+
+## Organização do projeto
+
+O sistema utiliza Flask para gerenciar as rotas e SQLite para armazenar os dados. As páginas HTML ficam na pasta templates e os arquivos de estilo na pasta static.
+
+## Qualidade
+
+O projeto possui testes automatizados com pytest para verificar o funcionamento das páginas principais. O GitHub Actions executa esses testes a cada envio de alterações.
