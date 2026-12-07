@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Início | DoaTech{% endblock %}{% block content %}
+<section class="painel centro"><h1>Bem-vindo ao DoaTech!</h1><p>Organize e acompanhe as doações recebidas.</p>
+<nav class="botoes"><a class="botao" href="{{ url_for('cadastro') }}">Cadastrar doação</a>
+<a class="botao" href="{{ url_for('consultar') }}">Consultar produtos</a>
+<a class="botao" href="{{ url_for('estoque') }}">Visualizar estoque</a></nav></section>{% endblock %}

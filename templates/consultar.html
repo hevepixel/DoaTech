@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Consultar | DoaTech{% endblock %}{% block content %}
+<section class="painel"><h1>Consultar produtos</h1><form class="busca" method="get">
+<label for="q">Pesquisar por nome ou categoria</label><input id="q" name="q" value="{{ termo }}" placeholder="Ex.: arroz"><button class="botao">Buscar</button></form>
+{% if produtos %}<ul>{% for p in produtos %}<li><strong>{{ p.nome }}</strong> — {{ p.categoria }} — {{ p.quantidade }} unidade(s)</li>{% endfor %}</ul>{% else %}<p>Nenhum produto encontrado.</p>{% endif %}
+<a class="botao secundario" href="{{ url_for('inicio') }}">Voltar ao início</a></section>{% endblock %}

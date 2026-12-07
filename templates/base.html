@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}DoaTech{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="topo"><a href="{{ url_for('inicio') }}">DoaTech</a><p>Gestão de doações e estoque</p></header>
+<main class="container">
+{% with msgs=get_flashed_messages(with_categories=true) %}{% for tipo,msg in msgs %}<div class="mensagem {{ tipo }}">{{ msg }}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}</main><footer>DoaTech — organização de doações</footer></body></html>

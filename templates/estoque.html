@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Estoque | DoaTech{% endblock %}{% block content %}
+<section class="painel"><h1>Controle de estoque</h1><p>Confira os produtos recebidos e suas quantidades.</p>
+<div class="resumos"><span>{{ total }} produtos cadastrados</span><span class="alerta">{{ alertas }} alerta(s) de estoque baixo</span></div>
+<h2>Produtos disponíveis</h2>
+{% if produtos %}<div class="rolagem"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Quantidade</th><th>Situação</th><th>Saída</th></tr></thead><tbody>
+{% for p in produtos %}<tr><td>{{ p.nome }}</td><td>{{ p.categoria }}</td><td>{{ p.quantidade }}</td>
+<td>{% if p.quantidade <= limite %}<strong class="baixo">Estoque baixo</strong>{% else %}<strong class="ok">Disponível</strong>{% endif %}</td>
+<td><form class="saida" method="post" action="{{ url_for('saida', pid=p.id) }}"><input name="quantidade" type="number" min="1" max="{{ p.quantidade }}" required aria-label="Quantidade de saída"><button class="botao pequeno">Dar baixa</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p>Nenhum produto cadastrado ainda.</p>{% endif %}
+<nav class="botoes"><a class="botao" href="{{ url_for('cadastro') }}">Cadastrar nova doação</a><a class="botao secundario" href="{{ url_for('inicio') }}">Voltar ao início</a></nav>
+</section>{% endblock %}
