@@ -24,3 +24,8 @@ Python, Flask, HTML, CSS e SQLite.
 O arquivo `doatech.db` é criado automaticamente. Use somente dados fictícios nos testes.
 
 > Este projeto é um MVP acadêmico inicial e ainda precisa passar por testes e revisões.
+## Testes automatizados
+
+Para executar os testes do projeto, utilize:
+
+pytest -v
