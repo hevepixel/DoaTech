@@ -32,7 +32,7 @@ def iniciar_banco():
             )
         """)
 
-        # Junta produtos duplicados, somando suas quantidades.
+        # Identifica produtos duplicados e soma as quantidades.
         duplicados = db.execute("""
             SELECT
                 MIN(id) AS id_principal,
@@ -47,7 +47,6 @@ def iniciar_banco():
         for item in duplicados:
             principal = item["id_principal"]
 
-            # Mantém os dados mais recentes de recebimento.
             recente = db.execute("""
                 SELECT data_recebimento, origem
                 FROM produtos
@@ -55,7 +54,10 @@ def iniciar_banco():
                   AND LOWER(TRIM(categoria)) = ?
                 ORDER BY data_recebimento DESC, id DESC
                 LIMIT 1
-            """, (item["nome_chave"], item["categoria_chave"])).fetchone()
+            """, (
+                item["nome_chave"],
+                item["categoria_chave"]
+            )).fetchone()
 
             db.execute("""
                 UPDATE produtos
@@ -75,7 +77,11 @@ def iniciar_banco():
                 WHERE LOWER(TRIM(nome)) = ?
                   AND LOWER(TRIM(categoria)) = ?
                   AND id != ?
-            """, (item["nome_chave"], item["categoria_chave"], principal))
+            """, (
+                item["nome_chave"],
+                item["categoria_chave"],
+                principal
+            ))
 
 
 # PÁGINA INICIAL
@@ -92,16 +98,20 @@ def cadastro():
     if request.method == "POST":
         nome = request.form.get("nome", "").strip()
         categoria = request.form.get("categoria", "").strip()
-        data_recebimento = request.form.get("data_recebimento", "").strip()
+        data_recebimento = request.form.get(
+            "data_recebimento", ""
+        ).strip()
         origem = request.form.get("origem", "").strip()
 
         try:
-            quantidade = int(request.form.get("quantidade", "0"))
+            quantidade = int(
+                request.form.get("quantidade", "0")
+            )
 
             if quantidade <= 0:
                 raise ValueError
 
-        except ValueError:
+        except (ValueError, TypeError):
             flash("Informe uma quantidade maior que zero.", "erro")
             return render_template("cadastro.html", hoje=hoje)
 
@@ -116,8 +126,6 @@ def cadastro():
             return render_template("cadastro.html", hoje=hoje)
 
         with conectar() as db:
-
-            # Verifica se o produto já existe.
             produto = db.execute("""
                 SELECT id, quantidade
                 FROM produtos
@@ -127,22 +135,33 @@ def cadastro():
             """, (nome, categoria)).fetchone()
 
             if produto:
-                # Soma a nova doação ao estoque existente.
+                # Soma a doação ao produto já cadastrado.
                 db.execute("""
                     UPDATE produtos
                     SET quantidade = quantidade + ?,
                         data_recebimento = ?,
                         origem = ?
                     WHERE id = ?
-                """, (quantidade, data_recebimento, origem, produto["id"]))
+                """, (
+                    quantidade,
+                    data_recebimento,
+                    origem,
+                    produto["id"]
+                ))
 
             else:
-                # Cadastra um produto novo.
+                # Cadastra um novo produto.
                 db.execute("""
                     INSERT INTO produtos
                     (nome, categoria, quantidade, data_recebimento, origem)
                     VALUES (?, ?, ?, ?, ?)
-                """, (nome, categoria, quantidade, data_recebimento, origem))
+                """, (
+                    nome,
+                    categoria,
+                    quantidade,
+                    data_recebimento,
+                    origem
+                ))
 
         flash("Doação cadastrada com sucesso!", "sucesso")
         return redirect(url_for("estoque"))
@@ -161,6 +180,7 @@ def estoque():
         """).fetchall()
 
     total = len(produtos)
+
     alertas = sum(
         produto["quantidade"] <= LIMITE_BAIXO
         for produto in produtos
@@ -186,7 +206,10 @@ def consultar():
             FROM produtos
             WHERE nome LIKE ? OR categoria LIKE ?
             ORDER BY nome COLLATE NOCASE
-        """, (f"%{termo}%", f"%{termo}%")).fetchall()
+        """, (
+            f"%{termo}%",
+            f"%{termo}%"
+        )).fetchall()
 
     return render_template(
         "consultar.html",
@@ -199,8 +222,10 @@ def consultar():
 @app.route("/produto/<int:pid>/saida", methods=["POST"])
 def saida(pid):
     try:
-        quantidade_saida = int(request.form.get("quantidade", "0"))
-    except ValueError:
+        quantidade_saida = int(
+            request.form.get("quantidade", "0")
+        )
+    except (ValueError, TypeError):
         quantidade_saida = 0
 
     with conectar() as db:
@@ -217,7 +242,10 @@ def saida(pid):
             flash("Produto não encontrado.", "erro")
 
         elif quantidade_saida > produto["quantidade"]:
-            flash("A saída não pode superar o estoque disponível.", "erro")
+            flash(
+                "A saída não pode superar o estoque disponível.",
+                "erro"
+            )
 
         else:
             db.execute("""
@@ -231,8 +259,10 @@ def saida(pid):
     return redirect(url_for("estoque"))
 
 
-# EXECUÇÃO DO SISTEMA
+# INICIALIZAÇÃO DO BANCO
 iniciar_banco()
 
+
+# EXECUÇÃO DO SISTEMA
 if __name__ == "__main__":
     app.run(debug=True)
